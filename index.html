@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Simulasi interaktif kontrol pencahayaan otomatis menggunakan PID dan sensor lux.">
+  <title>Simulasi Kontrol Lampu PID</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">SIMULATOR SISTEM KENDALI</p>
+      <h1>Kontrol Lampu Otomatis berbasis PID</h1>
+      <p class="subtitle">Pengaturan pencahayaan ruangan berdasarkan pembacaan sensor cahaya (lux).</p>
+    </div>
+    <span class="chip">PID • LUX SENSOR</span>
+  </header>
+
+  <main class="layout">
+    <section class="card control-card">
+      <div class="section-heading">
+        <div><p class="eyebrow">PENGATURAN</p><h2>Parameter sistem</h2></div>
+        <span id="systemBadge" class="status-badge idle">Berhenti</span>
+      </div>
+
+      <label class="field-label" for="targetLux">Target pencahayaan <strong><span id="targetValue">500</span> lux</strong></label>
+      <input id="targetLux" type="range" min="100" max="1000" step="10" value="500">
+      <div class="range-labels"><span>100 lux</span><span>1.000 lux</span></div>
+
+      <div class="divider"></div>
+      <h3>Pengaturan PID</h3>
+      <div class="pid-grid">
+        <label>Kp <input id="kp" type="number" min="0" max="10" step="0.1" value="1.8"></label>
+        <label>Ki <input id="ki" type="number" min="0" max="5" step="0.01" value="0.12"></label>
+        <label>Kd <input id="kd" type="number" min="0" max="5" step="0.01" value="0.08"></label>
+      </div>
+      <p class="hint">Nilai PID dapat diubah saat simulasi berjalan untuk melihat pengaruhnya terhadap respons sistem.</p>
+
+      <div class="divider"></div>
+      <label class="field-label" for="ambientLux">Cahaya alami / lingkungan <strong><span id="ambientValue">150</span> lux</strong></label>
+      <input id="ambientLux" type="range" min="0" max="800" step="10" value="150">
+      <div class="range-labels"><span>Gelap</span><span>Terang</span></div>
+
+      <div class="button-row">
+        <button id="startBtn" class="btn primary">▶ Mulai</button>
+        <button id="pauseBtn" class="btn secondary" disabled>Ⅱ Jeda</button>
+        <button id="resetBtn" class="btn ghost">↺ Reset</button>
+      </div>
+      <button id="disturbBtn" class="btn warning full">Simulasikan gangguan cahaya (+150 lux)</button>
+    </section>
+
+    <section class="card dashboard-card">
+      <div class="section-heading">
+        <div><p class="eyebrow">MONITORING LANGSUNG</p><h2>Kondisi pencahayaan</h2></div>
+        <span class="live-dot"><i></i> LIVE SIMULATION</span>
+      </div>
+      <div class="metrics">
+        <article class="metric"><span>Target</span><strong><span id="targetMetric">500</span><small>lux</small></strong></article>
+        <article class="metric"><span>Lux terukur</span><strong><span id="measuredLux">150</span><small>lux</small></strong></article>
+        <article class="metric"><span>Output lampu</span><strong><span id="lampOutput">0</span><small>%</small></strong></article>
+        <article class="metric"><span>Error</span><strong><span id="errorValue">350</span><small>lux</small></strong></article>
+      </div>
+
+      <div class="room-panel">
+        <div class="room-top"><span>Visualisasi ruangan</span><span id="lampState">Lampu redup</span></div>
+        <div id="room" class="room">
+          <div class="ceiling-light"><div class="glow"></div><div class="bulb"></div></div>
+          <div class="room-window"><span></span><span></span><span></span><span></span></div>
+          <div class="desk"><div class="desk-top"></div><div class="desk-leg left"></div><div class="desk-leg right"></div></div>
+          <div class="room-floor"></div>
+        </div>
+        <div class="meter-track"><div id="outputBar" class="meter-fill"></div></div>
+        <div class="range-labels"><span>0% lampu</span><span>100% lampu</span></div>
+      </div>
+    </section>
+
+    <section class="card chart-card">
+      <div class="section-heading">
+        <div><p class="eyebrow">RESPONS SISTEM</p><h2>Grafik target dan lux aktual</h2></div>
+        <div class="legend"><span><i class="target-key"></i>Target</span><span><i class="actual-key"></i>Lux aktual</span></div>
+      </div>
+      <canvas id="luxChart" aria-label="Grafik perubahan target dan lux aktual" role="img"></canvas>
+      <p class="hint">Grafik memperlihatkan apakah pencahayaan aktual mendekati target seiring waktu.</p>
+    </section>
+
+    <section class="card info-card">
+      <p class="eyebrow">CARA KERJA</p>
+      <h2>Alur kontrol PID</h2>
+      <div class="flow">
+        <div class="flow-node">Target lux</div><b>→</b>
+        <div class="flow-node">Pembanding</div><b>→</b>
+        <div class="flow-node active-node">Kontroler PID</div><b>→</b>
+        <div class="flow-node">Lampu LED</div>
+      </div>
+      <div class="feedback">Sensor cahaya membaca lux aktual dan mengirimkan umpan balik ke pembanding.</div>
+      <div class="explain-grid">
+        <p><strong>Proportional (P)</strong><br>Memberi respons berdasarkan besar error saat ini.</p>
+        <p><strong>Integral (I)</strong><br>Mengurangi error yang menetap dari waktu ke waktu.</p>
+        <p><strong>Derivative (D)</strong><br>Merespons laju perubahan error untuk membantu meredam perubahan.</p>
+      </div>
+      <p class="disclaimer">Catatan: ini simulasi edukasi berbasis model sederhana. Sensor dan lampu bersifat virtual, bukan perangkat keras nyata.</p>
+    </section>
+  </main>
+  <footer>Proyek pembelajaran • Sistem kontrol pencahayaan otomatis metode PID</footer>
+  <script src="script.js"></script>
+</body>
+</html>
